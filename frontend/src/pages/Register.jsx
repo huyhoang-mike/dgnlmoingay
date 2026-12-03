@@ -549,6 +549,22 @@ export default function Register() {
               </div>
             </div>
 
+            {order.status === 'paid' && order.drive_sync_status === 'pending' && (
+              <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-sm text-amber-800 dark:border-amber-800/50 dark:bg-amber-900/20 dark:text-amber-200">
+                Thanh toán và quyền học trên website đã được kích hoạt. Quyền xem tài liệu Drive đang chờ đồng bộ; bạn không cần thanh toán lại.
+              </p>
+            )}
+            {order.status === 'paid' && order.drive_sync_status === 'failed' && (
+              <p className="mt-4 rounded-xl border border-red-200 bg-red-50/80 p-3 text-sm text-red-800 dark:border-red-800/50 dark:bg-red-900/20 dark:text-red-200">
+                Thanh toán và quyền học trên website đã được kích hoạt, nhưng đồng bộ Drive cần được hỗ trợ. Bạn không cần thanh toán lại.
+              </p>
+            )}
+            {order.status === 'paid' && order.drive_sync_status === 'preexisting' && (
+              <p className="mt-4 rounded-xl border border-green-200 bg-green-50/80 p-3 text-sm text-green-800 dark:border-green-800/50 dark:bg-green-900/20 dark:text-green-200">
+                Tài khoản Google này đã có quyền truy cập tài liệu Drive.
+              </p>
+            )}
+
             <div className="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
               <div className="rounded-xl bg-white/70 dark:bg-slate-800/50 border border-white/80 dark:border-slate-700 p-3">
                 <p className="text-gray-500 dark:text-gray-400 text-xs">Mã đơn thanh toán</p>

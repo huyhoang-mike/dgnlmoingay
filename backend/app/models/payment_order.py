@@ -24,6 +24,9 @@ class PaymentOrder(Base):
     user_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    course_id: Mapped[str] = mapped_column(
+        String(64), default="main", nullable=False, index=True
+    )
     google_email: Mapped[str | None] = mapped_column(
         String(255), nullable=True, index=True
     )
@@ -53,4 +56,13 @@ class PaymentOrder(Base):
     paid_at: Mapped[datetime.datetime | None] = mapped_column(DateTime, nullable=True)
     access_granted_at: Mapped[datetime.datetime | None] = mapped_column(
         DateTime, nullable=True
+    )
+    drive_entitlement_active: Mapped[bool] = mapped_column(
+        default=False, nullable=False
+    )
+    drive_sync_status: Mapped[str] = mapped_column(
+        String(32), default="not_started", nullable=False, index=True
+    )
+    drive_sync_error_code: Mapped[str | None] = mapped_column(
+        String(64), nullable=True
     )

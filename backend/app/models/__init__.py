@@ -8,6 +8,7 @@ from app.models.qa import QAQuestion, QAAnswer
 from app.models.open_material import OpenMaterial, MaterialSubmission
 from app.models.deep_practice_attempt import DeepPracticeAttempt
 from app.models.notification import Notification
+from app.models.drive_permission import DrivePermission
 
 __all__ = [
     "Lesson",
@@ -22,4 +23,5 @@ __all__ = [
     "MaterialSubmission",
     "DeepPracticeAttempt",
     "Notification",
+    "DrivePermission",
 ]

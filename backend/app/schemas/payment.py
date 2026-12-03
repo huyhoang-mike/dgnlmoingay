@@ -36,6 +36,8 @@ class PaymentOrderOut(BaseModel):
     paid_at: datetime | None = None
     access_granted_at: datetime | None = None
     is_access_granted: bool = False
+    course_id: str = "main"
+    drive_sync_status: str = "not_started"
 
     zalo_group_url: str | None = None
     youtube_guide_url: str | None = None

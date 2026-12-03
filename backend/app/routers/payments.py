@@ -20,6 +20,7 @@ from app.config import settings
 from app.database import get_db
 from app.models.payment_order import PaymentOrder
 from app.models.user import User
+from app.services.drive_access import sync_course_drive_access
 from app.schemas.payment import (
     PaymentOrderBindEmail,
     PaymentOrderCreate,
@@ -103,6 +104,8 @@ def _serialize_order(order: PaymentOrder) -> PaymentOrderOut:
         paid_at=order.paid_at,
         access_granted_at=order.access_granted_at,
         is_access_granted=bool(order.access_granted_at),
+        course_id=order.course_id,
+        drive_sync_status=order.drive_sync_status,
         zalo_group_url=(
             _clean_env_url(settings.COURSE_ZALO_GROUP_URL) if show_course_links else None
         ),
@@ -267,8 +270,16 @@ async def _grant_access(order: PaymentOrder, db: AsyncSession) -> None:
     order.google_email = normalized_email
     order.user_id = user.id
     order.status = "paid"
+    order.drive_entitlement_active = True
     if not order.access_granted_at:
         order.access_granted_at = _utcnow()
+    await db.flush()
+    order.drive_sync_status = await sync_course_drive_access(
+        user.id,
+        normalized_email,
+        order.course_id,
+        db,
+    )
 
 
 @router.post(
@@ -309,6 +320,7 @@ async def create_order(
     order = PaymentOrder(
         order_code=order_code,
         provider=settings.PAYMENT_PROVIDER,
+        course_id=settings.GOOGLE_DRIVE_DEFAULT_COURSE_ID,
         google_email=google_email,
         full_name=full_name,
         expected_amount=settings.COURSE_PRICE_VND,
@@ -317,6 +329,9 @@ async def create_order(
         status="pending",
         provider_transaction_id=None,
         provider_payload=None,
+        drive_entitlement_active=False,
+        drive_sync_status="not_started",
+        drive_sync_error_code=None,
         expires_at=_utcnow()
         + datetime.timedelta(minutes=max(5, settings.PAYMENT_ORDER_EXPIRY_MINUTES)),
     )
@@ -339,7 +354,9 @@ async def get_order_status(
     """Check payment status for polling from frontend."""
     normalized_code = order_code.strip().upper()
     result = await db.execute(
-        select(PaymentOrder).where(PaymentOrder.order_code == normalized_code)
+        select(PaymentOrder)
+        .where(PaymentOrder.order_code == normalized_code)
+        .with_for_update()
     )
     order = result.scalar_one_or_none()
     if not order:
@@ -366,7 +383,9 @@ async def bind_order_email(
     """Bind or update Google email before/after payment to grant access."""
     normalized_code = order_code.strip().upper()
     result = await db.execute(
-        select(PaymentOrder).where(PaymentOrder.order_code == normalized_code)
+        select(PaymentOrder)
+        .where(PaymentOrder.order_code == normalized_code)
+        .with_for_update()
     )
     order = result.scalar_one_or_none()
     if not order:
@@ -463,7 +482,9 @@ async def sepay_webhook(
         return PaymentWebhookAck(accepted=True, reason="order_code_not_found")
 
     result = await db.execute(
-        select(PaymentOrder).where(PaymentOrder.order_code == order_code)
+        select(PaymentOrder)
+        .where(PaymentOrder.order_code == order_code)
+        .with_for_update()
     )
     order = result.scalar_one_or_none()
     if not order:
@@ -523,6 +544,13 @@ async def sepay_webhook(
             await _grant_access(order, db)
         else:
             order.status = "paid_waiting_email"
+    elif order.drive_entitlement_active and order.google_email and order.user_id:
+        order.drive_sync_status = await sync_course_drive_access(
+            order.user_id,
+            order.google_email,
+            order.course_id,
+            db,
+        )
 
     await db.flush()
     return PaymentWebhookAck(

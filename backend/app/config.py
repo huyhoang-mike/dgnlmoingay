@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     # Google OAuth
     GOOGLE_CLIENT_ID: str = "your-google-client-id.apps.googleusercontent.com"
 
+    # Google Drive course-material access
+    GOOGLE_APPLICATION_CREDENTIALS: str = ""
+    GOOGLE_DRIVE_COURSE_FOLDERS: str = ""
+    GOOGLE_DRIVE_COURSE_FOLDER_ID: str = ""
+    GOOGLE_DRIVE_DEFAULT_COURSE_ID: str = "main"
+    GOOGLE_DRIVE_SEND_NOTIFICATION_EMAIL: bool = False
+
     # Payments (SePay)
     PAYMENT_PROVIDER: str = "sepay"
     PAYMENT_ORDER_PREFIX: str = "DGNL"

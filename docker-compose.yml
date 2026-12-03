@@ -40,6 +40,11 @@ services:
       SECRET_KEY: ${SECRET_KEY}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-/run/secrets/google-drive-service-account.json}
+      GOOGLE_DRIVE_COURSE_FOLDERS: ${GOOGLE_DRIVE_COURSE_FOLDERS:-}
+      GOOGLE_DRIVE_COURSE_FOLDER_ID: ${GOOGLE_DRIVE_COURSE_FOLDER_ID:-}
+      GOOGLE_DRIVE_DEFAULT_COURSE_ID: ${GOOGLE_DRIVE_DEFAULT_COURSE_ID:-main}
+      GOOGLE_DRIVE_SEND_NOTIFICATION_EMAIL: ${GOOGLE_DRIVE_SEND_NOTIFICATION_EMAIL:-false}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sepay}
       PAYMENT_ORDER_PREFIX: ${PAYMENT_ORDER_PREFIX:-DGNL}
       PAYMENT_ORDER_EXPIRY_MINUTES: ${PAYMENT_ORDER_EXPIRY_MINUTES:-60}
@@ -63,6 +68,7 @@ services:
       - dgnl_network
     volumes:
       - qa_uploads:/app/uploads
+      - ${GOOGLE_DRIVE_CREDENTIALS_HOST_DIR:-./secrets}:/run/secrets/google-drive:ro
     # volumes:
     #   - ./backend/app:/app/app  # ⚠️ Chỉ bật khi dev local cần hot-reload
 
